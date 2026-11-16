@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ligand Target Gene Predictor</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #162238;
+      --muted: #5a6982;
+      --border: #dde5f0;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 32px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      color: #ccfbf1;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.2; }
+    .hero p { margin: 0; color: #d1fae5; max-width: 720px; font-size: 15px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 { margin: 0 0 12px; font-size: 18px; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .info-box strong {
+      display: block;
+      font-size: 14px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .info-box p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    details { margin-top: 16px; font-size: 13px; color: var(--muted); }
+    summary { cursor: pointer; font-weight: 600; color: var(--text); }
+
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .class-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .class-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .class-count {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .gene-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .gene-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .cls-Oncology          { background: #fee2e2; color: #991b1b; }
+    .cls-Neurodegenerative { background: #ede9fe; color: #5b21b6; }
+    .cls-Autoimmune        { background: #fef3c7; color: #92400e; }
+    .cls-Infectious        { background: #ccfbf1; color: #115e59; }
+    .cls-Metabolic         { background: #dbeafe; color: #1e40af; }
+    .cls-Other             { background: #e2e8f0; color: #334155; }
+
+    label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      resize: vertical;
+      color: var(--text);
+    }
+
+    textarea:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.25);
+      border-color: var(--primary);
+    }
+
+    .examples-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chip-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover { background: #e2e8f0; }
+
+    .actions { display: flex; align-items: center; gap: 12px; }
+
+    .submit-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover { background: var(--primary-hover); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .disclaimer { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+    .error-banner {
+      display: none;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .smiles-header {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      word-break: break-all;
+      margin-bottom: 14px;
+      color: #334155;
+    }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 32px 84px 136px 1fr 60px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+      font-size: 14px;
+    }
+
+    .rank-num { font-weight: 700; color: var(--muted); font-size: 12px; }
+    .rank-gene { font-weight: 700; }
+
+    .area-badge {
+      display: inline-block;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #14b8a6, #0f766e);
+      border-radius: 999px;
+    }
+
+    .rank-prob {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .rank-row { grid-template-columns: 28px 72px 110px 1fr 52px; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge">Cheminformatics · Target Fishing</div>
+      <h1>Ligand Target Gene Predictor</h1>
+      <p>
+        Enter a chemical ligand's SMILES structure to predict its Top-5 most likely protein
+        target genes using Morgan ECFP4 fingerprints and a trained Random Forest model.
+      </p>
+    </header>
+
+    <section class="card">
+      <h2>What is this?</h2>
+      <p style="margin:0; font-size:14px; color:var(--muted);">
+        In drug discovery, <strong>target fishing</strong> estimates which biological proteins a small
+        molecule is likely to bind. This tool converts a 2D chemical structure (SMILES) into a
+        structural fingerprint and ranks the 5 most probable target genes across
+        <strong>{{ n_classes }} curated drug targets</strong> in 5 therapeutic classes.
+      </p>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <strong>1. Input: SMILES</strong>
+          <p>Standard text notation encoding a molecule's atoms, bonds, and ring systems.</p>
+        </div>
+        <div class="info-box">
+          <strong>2. Features: 2048-bit ECFP4</strong>
+          <p>RDKit circular count fingerprints (radius = 2) capturing local chemical motifs.</p>
+        </div>
+        <div class="info-box">
+          <strong>3. Model: Random Forest</strong>
+          <p>Trained on active ChEMBL ligands (IC<sub>50</sub> &le; 1 &mu;M) with scaffold-aware validation.</p>
+        </div>
+      </div>
+
+      <details open>
+        <summary>Supported Target Genes by Therapeutic Class ({{ n_classes }})</summary>
+        <div class="class-grid">
+          {% for t_class, genes in grouped_genes.items() %}
+            <div class="class-card">
+              <div class="class-header">
+                <span>{{ t_class }}</span>
+                <span class="class-count">{{ genes | length }} target{{ 's' if genes|length != 1 else '' }}</span>
+              </div>
+              <div class="gene-pills">
+                {% for gene in genes %}
+                  <span class="gene-pill cls-{{ t_class }}">{{ gene }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Predict Target Genes</h2>
+      <form id="predict-form">
+        <label for="smiles-input">SMILES String(s) — one per line for batch prediction</label>
+        <textarea id="smiles-input" placeholder="e.g. CC1=NN=C(N1C2CC3CCC(C2)N3CCC(C4=CC=CC=C4)NC(=O)C5CCC(CC5)(F)F)C(C)C"></textarea>
+
+        <div class="examples-row">
+          <span>Try an example:</span>
+          <button type="button" class="chip-btn" onclick="loadExample('maraviroc')">Maraviroc (Infectious · CCR5)</button>
+          <button type="button" class="chip-btn" onclick="loadExample('imatinib')">Imatinib (Oncology · ABL1/KIT)</button>
+          <button type="button" class="chip-btn" onclick="loadExample('gefitinib')">Gefitinib (Oncology · EGFR)</button>
+          <button type="button" class="chip-btn" onclick="loadExample('all')">Batch All 3</button>
+          <button type="button" class="chip-btn" onclick="document.getElementById('smiles-input').value=''">Clear</button>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submit-btn" class="submit-btn">Predict Top-5 Targets</button>
+          <span id="status-text" style="font-size:13px; color:var(--muted);"></span>
+        </div>
+
+        <p class="disclaimer">
+          Note: Scores represent Random Forest target-ranking probabilities across the trained targets,
+          not experimental IC<sub>50</sub> binding affinities. Invalid SMILES lines are skipped.
+        </p>
+      </form>
+    </section>
+
+    <div id="error-banner" class="error-banner"></div>
+    <section id="results-section"></section>
+
+    <section class="card">
+      <details>
+        <summary>REST API Usage (<code>POST /predict</code>)</summary>
+        <pre>curl -X POST http://localhost:9696/predict \
+  -H "Content-Type: application/json" \
+  -d '["CC1=NN=C(N1C2CC3CCC(C2)N3CCC(C4=CC=CC=C4)NC(=O)C5CCC(CC5)(F)F)C(C)C"]'</pre>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    const GENE_TO_CLASS = {{ gene_to_class | tojson }};
+
+    const EXAMPLES = {
+      maraviroc: "CC1=NN=C(N1C2CC3CCC(C2)N3CCC(C4=CC=CC=C4)NC(=O)C5CCC(CC5)(F)F)C(C)C",
+      imatinib:  "CC1=C(C=C(C=C1)NC(=O)C2=CC=C(C=C2)CN3CCN(CC3)C)NC4=NC=CC(=N4)C5=CN=CC=C5",
+      gefitinib: "COC1=C(C=C2C(=C1)N=CN=C2NC3=CC(=C(C=C3)F)Cl)OCCCN4CCOCC4"
+    };
+
+    function loadExample(key) {
+      const box = document.getElementById("smiles-input");
+      if (key === "all") {
+        box.value = [EXAMPLES.maraviroc, EXAMPLES.imatinib, EXAMPLES.gefitinib].join("\n");
+      } else {
+        box.value = EXAMPLES[key];
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("predict-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const raw = document.getElementById("smiles-input").value;
+      const smilesList = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+      const errBanner = document.getElementById("error-banner");
+      const resultsEl = document.getElementById("results-section");
+      const btn = document.getElementById("submit-btn");
+      const status = document.getElementById("status-text");
+
+      errBanner.style.display = "none";
+      resultsEl.innerHTML = "";
+
+      if (smilesList.length === 0) {
+        errBanner.textContent = "Please enter at least one SMILES string.";
+        errBanner.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = "Computing ECFP4 fingerprints & predicting...";
+
+      try {
+        const resp = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(smilesList)
+        });
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          throw new Error(data.error || "Prediction failed.");
+        }
+
+        resultsEl.innerHTML = data.map((item, idx) => {
+          let rowsHtml = "";
+          for (let r = 1; r <= 5; r++) {
+            const gene = item[`top${r}_gene`];
+            const prob = item[`top${r}_prob`];
+            if (gene === undefined) continue;
+            const tClass = GENE_TO_CLASS[gene] || "Other";
+            const pct = (prob * 100).toFixed(1);
+            rowsHtml += `
+              <div class="rank-row">
+                <span class="rank-num">#${r}</span>
+                <span class="rank-gene">${escapeHtml(gene)}</span>
+                <span class="area-badge cls-${escapeHtml(tClass)}">${escapeHtml(tClass)}</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: ${Math.min(prob * 100, 100)}%;"></div>
+                </div>
+                <span class="rank-prob">${pct}%</span>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="result-card">
+              <div style="font-size:13px; font-weight:600; margin-bottom:6px; color:var(--muted);">
+                Ligand ${idx + 1} · Top-5 Predicted Targets
+              </div>
+              <div class="smiles-header">${escapeHtml(item.smiles)}</div>
+              ${rowsHtml}
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        errBanner.textContent = err.message;
+        errBanner.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        status.textContent = "";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+FROM python:3.14.9-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN pip install --no-cache-dir pipenv
+
+WORKDIR /app
+
+COPY Pipfile Pipfile.lock ./
+RUN pipenv install --system --deploy
+
+COPY pred_flask_app.py RF_FPs_Model.bin ./
+COPY templates/ ./templates/
+
+EXPOSE 9696
+
+ENTRYPOINT ["gunicorn", "--bind=0.0.0.0:9696", "pred_flask_app:app"]

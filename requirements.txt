@@ -1,1 +1,10 @@
-jupyter numpy pandas scikit-learn seaborn matplotlib
+jupyter
+numpy 
+pandas 
+scikit-learn 
+seaborn 
+matplotlib
+flask
+gunicorn
+rdkit
+tqdm
