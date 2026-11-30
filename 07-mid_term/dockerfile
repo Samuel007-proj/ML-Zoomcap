@@ -1,4 +1,5 @@
 FROM python:3.14.9-slim
+<<<<<<< HEAD
 RUN pip install pipenv
 
 WORKDIR /
@@ -8,6 +9,21 @@ COPY ["Pipfile", "Pipfile.lock", "./"]
 RUN pipenv install --system --deploy
 
 COPY ["pred_flask_app.py", "RF_FPs_Model.bin", "./", "templates/" , "./templates/"]
+=======
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN pip install --no-cache-dir pipenv
+
+WORKDIR /app
+
+COPY Pipfile Pipfile.lock ./
+RUN pipenv install --system --deploy
+
+COPY pred_flask_app.py RF_FPs_Model.bin ./
+COPY templates/ ./templates/
+>>>>>>> 88362ac4c0be602019498cde273bb35eab03fd0d
 
 EXPOSE 9696
 

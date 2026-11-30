@@ -1,4 +1,10 @@
+<<<<<<< HEAD
 {
     "python-envs.defaultEnvManager": "ms-python.python:conda",
     "python-envs.defaultPackageManager": "ms-python.python:conda"
+=======
+{
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
+>>>>>>> 88362ac4c0be602019498cde273bb35eab03fd0d
 }

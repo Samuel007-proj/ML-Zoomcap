@@ -11,6 +11,10 @@ gunicorn = "*"
 rdkit = "*"
 
 [dev-packages]
+<<<<<<< HEAD
+=======
+awsebcli = "*"
+>>>>>>> 88362ac4c0be602019498cde273bb35eab03fd0d
 
 [requires]
 python_version = "3.14"
