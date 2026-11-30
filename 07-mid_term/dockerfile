@@ -1,0 +1,14 @@
+FROM python:3.14.9-slim
+RUN pip install pipenv
+
+WORKDIR /
+
+COPY ["Pipfile", "Pipfile.lock", "./"]
+
+RUN pipenv install --system --deploy
+
+COPY ["pred_flask_app.py", "RF_FPs_Model.bin", "./", "templates/" , "./templates/"]
+
+EXPOSE 9696
+
+ENTRYPOINT ["gunicorn", "--bind=0.0.0.0:9696", "pred_flask_app:app"]
